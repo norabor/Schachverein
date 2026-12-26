@@ -70,10 +70,27 @@ podman compose exec app php artisan migrate --seed
 ```
 
 The first start takes a few minutes: it creates `.env`, installs the PHP
-dependencies and generates the application key. Later starts only install
-packages that were added or updated, so after a `git pull` a
-`podman compose restart app` followed by
-`podman compose exec app php artisan migrate` is enough.
+dependencies, generates the application key and creates the database
+tables. The `migrate --seed` step then adds the demo data.
+
+### After a `git pull`
+
+```sh
+podman compose restart app
+```
+
+On every start the app container (see `podman/start.sh`) installs PHP
+packages if `composer.lock` changed and applies new database migrations, so
+a restart is enough.
+
+**Coming from a version before release 1?** Your app container still has the
+old start command, which only installed packages when `vendor/` was missing.
+Recreate the container once; your data and installed packages are kept:
+
+```sh
+podman compose down
+podman compose up -d
+```
 
 The PHP dependencies are kept in a Podman volume, not in the project folder,
 because reading them through the Windows folder mount is very slow. Your
