@@ -38,8 +38,17 @@ podman compose exec app php artisan migrate --seed
 ```
 
 The first start takes a few minutes: it creates `.env`, installs the PHP
-dependencies into `vendor/` and generates the application key. Later starts
-skip these steps.
+dependencies and generates the application key. Later starts skip these steps.
+
+The PHP dependencies are kept in a Podman volume, not in the project folder,
+because reading them through the Windows folder mount is very slow. Your
+editor therefore sees no `vendor/` folder; run `composer install` on Windows
+as well if you want code completion. After changing `composer.json`, run
+`podman compose exec app composer install`.
+
+**Still slow on Windows?** Clone the repository inside the Podman machine's
+Linux file system instead of `C:\` (for example with `podman machine ssh`
+and `git clone` there) and run the commands from there.
 
 Then open:
 

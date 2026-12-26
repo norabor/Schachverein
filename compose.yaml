@@ -22,6 +22,10 @@ services:
     volumes:
       # :Z relabels the folder for SELinux hosts such as Fedora; harmless elsewhere.
       - .:/var/www/html:Z
+      # vendor/ lives in a volume inside the Podman machine instead of the
+      # mounted folder: Laravel reads thousands of files from it, and reading
+      # them across the Windows mount made every page take 30 seconds.
+      - vendor:/var/www/html/vendor
     environment:
       DB_CONNECTION: mariadb
       DB_HOST: db
@@ -61,3 +65,4 @@ services:
 
 volumes:
   db-data:
+  vendor:
