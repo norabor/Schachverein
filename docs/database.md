@@ -56,6 +56,11 @@ sort in REQ-003.
 Member rows are never deleted. Former members are anonymised instead, which
 keeps their member number taken so it is never reused.
 
+**retired_member_numbers** (attribute 19): when a member's number is
+changed, the old number is kept here so it is never given to anyone else.
+The add form suggests one more than the highest numeric number in either
+table.
+
 **member_nationalities** (attribute 22, REQ-004): one row per member and
 country code, so a member can have several.
 
@@ -76,6 +81,10 @@ needs them and the user may see them.
 **sepa_mandates** (REQ-007): mandate `reference` (unique, up to 35
 characters), `signed_on` and `revoked_on`. A member can have several over
 time; the one without `revoked_on` is current.
+
+**banks**: public bank directory (country, bank code, BIC, name) used to
+suggest BIC and bank name from an IBAN. Filled with `php artisan
+banks:import` from the Bundesbank's bank code file; holds no member data.
 
 ## Fees
 

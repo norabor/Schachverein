@@ -7,14 +7,16 @@ services:
       context: .
       dockerfile: Containerfile
     # The code folder is mounted from your computer, so dependencies are
-    # installed on first start, not in the image. Without this step the
-    # container would stop at once because vendor/ is missing.
+    # installed when the container starts, not in the image. Without this
+    # step the container would stop at once because vendor/ is missing.
     command:
       - sh
       - -c
       - |
         [ -f .env ] || cp .env.example .env
-        [ -f vendor/autoload.php ] || composer install --no-interaction
+        # Installs new or updated packages after a git pull; takes a few
+        # seconds when nothing changed.
+        composer install --no-interaction --no-progress
         grep -q '^APP_KEY=base64' .env || php artisan key:generate --force
         # --no-reload keeps the DB_* settings above; without it artisan serve
         # drops them for web requests and falls back to the values in .env.

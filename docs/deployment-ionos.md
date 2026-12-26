@@ -31,3 +31,16 @@ once release 1 is ready for a test server.
    `~/schachverein/public`, so that `.env` and the code are not reachable
    from the web.
 8. Run `php artisan config:cache route:cache view:cache`.
+9. Set the mail settings (`MAIL_*`) in `.env` to the IONOS mailbox of the
+   club, so that "Forgot your password?" emails can be sent. IONOS uses
+   `smtp.ionos.de`, port 587.
+10. Load the Bundesbank bank code file with `php artisan banks:import`
+    (see the README) so BIC and bank name are suggested from IBANs.
+11. Create the first administrator account:
+
+    ```sh
+    php artisan tinker --execute="App\Models\User::create(['name' => 'Your Name', 'email' => 'you@example.org', 'role' => 'administrator', 'password' => 'a-long-temporary-Password-1'])"
+    ```
+
+    Sign in, set up two-factor sign-in, change the password, and create the
+    other officers' accounts under Accounts.

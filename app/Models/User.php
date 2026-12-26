@@ -9,13 +9,14 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 
 #[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     protected $attributes = [
         'role' => 'board_member',
@@ -27,8 +28,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => Role::class,
-            'two_factor_secret' => 'encrypted',
-            'two_factor_recovery_codes' => 'encrypted',
+            // two_factor_secret and two_factor_recovery_codes are encrypted by Fortify.
             'two_factor_confirmed_at' => 'datetime',
             'disabled_at' => 'datetime',
             'last_login_at' => 'datetime',
@@ -43,5 +43,10 @@ class User extends Authenticatable
     public function canSeeBankDetails(): bool
     {
         return $this->role->canSeeBankDetails();
+    }
+
+    public function isAdministrator(): bool
+    {
+        return $this->role === Role::Administrator;
     }
 }

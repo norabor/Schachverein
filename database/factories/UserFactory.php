@@ -55,6 +55,16 @@ class UserFactory extends Factory
         return $this->state(fn () => ['role' => Role::Treasurer]);
     }
 
+    /** Two-factor sign-in set up and confirmed (REQ-013). */
+    public function withTwoFactor(): static
+    {
+        return $this->state(fn () => [
+            'two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'),
+            'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1', 'recovery-code-2'])),
+            'two_factor_confirmed_at' => now(),
+        ]);
+    }
+
     public function disabled(): static
     {
         return $this->state(fn () => ['disabled_at' => now()]);
