@@ -2,29 +2,39 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Role;
 use App\Models\Member;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
  * Demo data for local development only. Never run on the live server.
+ *
+ * Safe to run more than once: accounts are created only if missing and
+ * demo members only while the register is empty. To start over, run
+ * `php artisan migrate:fresh --seed`.
  */
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->administrator()->create([
-            'name' => 'Admin',
-            'email' => 'admin@example.com',
-        ]);
-        User::factory()->treasurer()->create([
-            'name' => 'Treasurer',
-            'email' => 'treasurer@example.com',
-        ]);
-        User::factory()->create([
-            'name' => 'Board Member',
-            'email' => 'board@example.com',
-        ]);
+        $accounts = [
+            ['Admin', 'admin@example.com', Role::Administrator],
+            ['Treasurer', 'treasurer@example.com', Role::Treasurer],
+            ['Board Member', 'board@example.com', Role::BoardMember],
+        ];
+
+        foreach ($accounts as [$name, $email, $role]) {
+            if (! User::where('email', $email)->exists()) {
+                User::factory()->create(['name' => $name, 'email' => $email, 'role' => $role]);
+            }
+        }
+
+        if (Member::exists()) {
+            $this->command?->info('Members already exist, demo members skipped.');
+
+            return;
+        }
 
         Member::factory(40)->create()->each(function (Member $member) {
             $member->nationalities()->create(['country_code' => 'DE']);

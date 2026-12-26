@@ -132,8 +132,9 @@ class DatabaseSchemaTest extends TestCase
         $member->fees()->create(['fee_year_id' => $year->id, 'calculated_cents' => 1, 'breakdown' => []]);
     }
 
-    public function test_demo_seeder_runs(): void
+    public function test_demo_seeder_can_run_twice(): void
     {
+        $this->seed();
         $this->seed();
 
         $this->assertSame(3, User::count());
