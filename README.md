@@ -8,16 +8,20 @@ MariaDB. Hosted on IONOS.
 - Database design: [`docs/database.md`](docs/database.md)
 - Going live on IONOS: [`docs/deployment-ionos.md`](docs/deployment-ionos.md)
 
-## Local development with Docker
+## Local development with Podman
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+You need [Podman](https://podman.io/docs/installation) (or Podman Desktop)
+and a compose provider: either `podman-compose` (`pip install podman-compose`)
+or `docker-compose`, which `podman compose` calls for you. On macOS and
+Windows, start the Podman machine first with `podman machine init` and
+`podman machine start`.
 
 ```sh
 cp .env.example .env
-docker compose up -d --build
-docker compose exec app composer install
-docker compose exec app php artisan key:generate
-docker compose exec app php artisan migrate --seed
+podman compose up -d --build
+podman compose exec app composer install
+podman compose exec app php artisan key:generate
+podman compose exec app php artisan migrate --seed
 ```
 
 Then open:
@@ -32,9 +36,9 @@ The seeder creates demo data and three accounts, `admin@example.com`,
 ## Tests
 
 ```sh
-docker compose exec app php artisan test
-docker compose exec app vendor/bin/pint   # code style
+podman compose exec app php artisan test
+podman compose exec app vendor/bin/pint   # code style
 ```
 
-Without Docker, `php artisan test` uses an in-memory SQLite database.
+Without containers, `php artisan test` uses an in-memory SQLite database.
 GitHub Actions runs the tests against MariaDB 10.11 on every pull request.
