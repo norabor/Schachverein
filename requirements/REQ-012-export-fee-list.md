@@ -1,0 +1,10 @@
+# REQ-012: Export fee list
+
+*As a* treasurer, *I want* to export the yearly fee list, *so that* I can collect fees through the bank or accounting software.
+
+**Acceptance criteria:**
+
+- Given a billed year, a CSV with member name, IBAN, mandate reference and amount can be downloaded.
+- Given the export, only users with bank access can run it.
+
+**Priority:** Must have · **Status:** Open · **Source:** Meikel, 21 Dec 2026
