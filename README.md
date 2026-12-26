@@ -32,12 +32,14 @@ On macOS and Windows, start the Podman machine first with
 `podman machine init` and `podman machine start`.
 
 ```sh
-cp .env.example .env
 podman compose up -d --build
-podman compose exec app composer install
-podman compose exec app php artisan key:generate
+podman compose logs -f app      # wait for "Server running", then Ctrl+C
 podman compose exec app php artisan migrate --seed
 ```
+
+The first start takes a few minutes: it creates `.env`, installs the PHP
+dependencies into `vendor/` and generates the application key. Later starts
+skip these steps.
 
 Then open:
 

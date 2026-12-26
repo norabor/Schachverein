@@ -6,6 +6,17 @@ services:
     build:
       context: .
       dockerfile: Containerfile
+    # The code folder is mounted from your computer, so dependencies are
+    # installed on first start, not in the image. Without this step the
+    # container would stop at once because vendor/ is missing.
+    command:
+      - sh
+      - -c
+      - |
+        [ -f .env ] || cp .env.example .env
+        [ -f vendor/autoload.php ] || composer install --no-interaction
+        grep -q '^APP_KEY=base64' .env || php artisan key:generate --force
+        exec php artisan serve --host=0.0.0.0 --port=8000
     ports:
       - "8000:8000"
     volumes:
