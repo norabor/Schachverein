@@ -1,0 +1,70 @@
+# Local development with Podman:
+#   podman compose up -d --build
+# then open http://localhost:8000
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Containerfile
+    # The code folder is mounted from your computer, so dependencies are
+    # installed on first start, not in the image. Without this step the
+    # container would stop at once because vendor/ is missing.
+    command:
+      - sh
+      - -c
+      - |
+        [ -f .env ] || cp .env.example .env
+        [ -f vendor/autoload.php ] || composer install --no-interaction
+        grep -q '^APP_KEY=base64' .env || php artisan key:generate --force
+        # --no-reload keeps the DB_* settings above; without it artisan serve
+        # drops them for web requests and falls back to the values in .env.
+        exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload
+    ports:
+      - "8000:8000"
+    volumes:
+      # :Z relabels the folder for SELinux hosts such as Fedora; harmless elsewhere.
+      - .:/var/www/html:Z
+      # vendor/ lives in a volume inside the Podman machine instead of the
+      # mounted folder: Laravel reads thousands of files from it, and reading
+      # them across the Windows mount made every page take 30 seconds.
+      - vendor:/var/www/html/vendor
+    environment:
+      DB_CONNECTION: mariadb
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: schachverein
+      DB_USERNAME: schachverein
+      DB_PASSWORD: secret
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: docker.io/library/mariadb:10.11
+    environment:
+      MARIADB_DATABASE: schachverein
+      MARIADB_USER: schachverein
+      MARIADB_PASSWORD: secret
+      MARIADB_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql:Z
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Catches all outgoing mail; web interface on http://localhost:8025
+  mailpit:
+    image: docker.io/axllent/mailpit
+    ports:
+      - "8025:8025"
+
+volumes:
+  db-data:
+  vendor:
