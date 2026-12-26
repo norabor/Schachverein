@@ -10,11 +10,26 @@ MariaDB. Hosted on IONOS.
 
 ## Local development with Podman
 
-You need [Podman](https://podman.io/docs/installation) (or Podman Desktop)
-and a compose provider: either `podman-compose` (`pip install podman-compose`)
-or `docker-compose`, which `podman compose` calls for you. On macOS and
-Windows, start the Podman machine first with `podman machine init` and
-`podman machine start`.
+You need two things:
+
+1. [Podman](https://podman.io/docs/installation) (or Podman Desktop).
+2. **podman-compose**, which `podman compose` needs to read `compose.yaml`.
+   Without it, Podman stops with `Error: looking up compose provider failed`.
+   Install it with one of:
+
+   ```sh
+   brew install podman-compose        # macOS
+   sudo apt install podman-compose    # Debian, Ubuntu
+   sudo dnf install podman-compose    # Fedora
+   pip install podman-compose         # anywhere with Python
+   ```
+
+   Check it with `podman-compose --version`. If `podman compose` still can't
+   find it, run `podman-compose` directly instead of `podman compose` in the
+   commands below.
+
+On macOS and Windows, start the Podman machine first with
+`podman machine init` and `podman machine start`.
 
 ```sh
 cp .env.example .env
