@@ -27,4 +27,11 @@ Fee rules follow the club's published fee structure (REQ-020); some details are 
 | REQ-019 | [Member table with filters, search and downloads](REQ-019-member-table-filters-and-downloads.md) | Must have | Open |
 | REQ-020 | [Club fee structure](REQ-020-club-fee-structure.md) | Must have | Open |
 | REQ-021 | [Yearly fees and payments](REQ-021-yearly-fees-and-payments.md) | Must have | Open |
-| REQ-022 | [Address autocomplete from OpenStreetMap](REQ-022-address-autocomplete.md) | Should have | Open |
+
+## Future feature wishes
+
+Ideas to take up after the first release. They are not part of the current scope.
+
+| ID | Wish | Status |
+| --- | --- | --- |
+| REQ-022 | [Address autocomplete from OpenStreetMap](REQ-022-address-autocomplete.md) | Deferred |

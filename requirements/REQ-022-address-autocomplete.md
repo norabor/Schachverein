@@ -1,4 +1,4 @@
-# REQ-022: Address autocomplete from OpenStreetMap
+# REQ-022: Address autocomplete from OpenStreetMap (future wish)
 
 *As a* board member, *I want* street, house number, zip code and city suggested from OpenStreetMap while I type a member's address, *so that* addresses are entered faster and without typing errors.
 
@@ -15,8 +15,6 @@ This applies to the address attributes of REQ-016 (street, zip code, city, count
 
 **Technical note:** The public Nominatim server of the OpenStreetMap Foundation forbids autocomplete use in its usage policy. Autocomplete therefore needs an OpenStreetMap-based service that allows it, for example Photon, either a hosted service or one run by the club.
 
-**Open questions**
+**Hosting (for later):** a self-hosted Photon server with only the Germany extract needs roughly 10 to 15 GB of disk and 4 to 8 GB of RAM. Hosted or self-hosted is decided when the wish is taken up.
 
-- Should the club use a hosted service (simpler, possibly with costs or limits) or run its own (no third party, more effort)?
-
-**Priority:** Should have · **Status:** Open · **Source:** Meikel, 29 Dec 2026
+**Priority:** Future wish · **Status:** Deferred (moved to the future feature list by Meikel, 29 Dec 2026) · **Source:** Meikel, 29 Dec 2026
