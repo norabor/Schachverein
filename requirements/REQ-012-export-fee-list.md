@@ -5,6 +5,6 @@
 **Acceptance criteria:**
 
 - Given a billed year, a CSV with member name, IBAN, mandate reference and amount can be downloaded.
-- Given the export, only users with bank access can run it.
+- Given the export, every signed-in user (administrator, board member, treasurer) can run it, and each run is logged.
 
-**Priority:** Must have · **Status:** Open · **Source:** Meikel, 21 Dec 2026
+**Priority:** Must have · **Status:** Open · **Source:** Meikel, 21 Dec 2026, updated 29 Dec 2026

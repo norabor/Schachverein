@@ -24,10 +24,10 @@ Only the member number is required. Every other attribute is optional, but any v
 | 12 | Main email | Optional | Valid email address | All roles |
 | 13 | Email mother | Optional | Valid email address | All roles |
 | 14 | Email father | Optional | Valid email address | All roles |
-| 15 | Bank account number (IBAN) | Optional | IBAN, checked for format and checksum | Masked for board members, full for treasurer and administrator |
-| 16 | BIC | Optional | 8 or 11 characters, suggested automatically from the IBAN where possible and editable | Treasurer and administrator |
+| 15 | Bank account number (IBAN) | Optional | IBAN, checked for format and checksum | All roles |
+| 16 | BIC | Optional | 8 or 11 characters, suggested automatically from the IBAN where possible and editable | All roles |
 | 17 | Date of entry | Optional | Date | All roles |
-| 18 | Date of leave | Optional; set when the member is archived | Date, not before the date of entry | All roles |
+| 18 | Date of leave | Optional; set when the member is archived | Date, not before the date of entry; always the last day of a month, by default 31 December (REQ-020) | All roles |
 | 19 | Member number | Yes | Text string, unique across all members (current and former), never reused; a next free number is suggested automatically when a member is added and can be changed | All roles |
 | 20 | Birth name | Optional | Text, up to 100 characters; only needed if different from the last name | All roles |
 | 21 | Place of birth | Optional | Text (city or town of birth) | All roles |
@@ -35,8 +35,9 @@ Only the member number is required. Every other attribute is optional, but any v
 | 23 | Gender | Optional | Picked from a list: female, male, diverse | All roles |
 | 24 | FIDE ID | Optional | Number of up to 10 digits, unique across members | All roles |
 | 25 | FIDE nation | Optional | Three-letter FIDE federation code picked from a list (for example GER) | All roles |
-| 26 | Bank name | Optional | Text, suggested automatically from the IBAN where possible and editable | Treasurer and administrator |
-| 27 | Bank account holder | Optional | Text; defaults to the member's name and can be changed, for example to a parent for a child member | Treasurer and administrator |
+| 26 | Bank name | Optional | Text, suggested automatically from the IBAN where possible and editable | All roles |
+| 27 | Bank account holder | Optional | Text; defaults to the member's name and can be changed, for example to a parent for a child member | All roles |
+| 28 | Comments | Optional | Free text of any length, line breaks kept | All roles |
 
 ## Acceptance criteria
 
@@ -48,6 +49,11 @@ Only the member number is required. Every other attribute is optional, but any v
 - Given an invalid value in any attribute, the member is not saved and the field is highlighted with a clear message.
 - Given a birth date in the future, the member is not saved.
 - Given an existing member, when any attribute is changed and saved, the new value is shown.
+
+**Comments**
+
+- Given the comments field, text of any length with line breaks can be entered and saved, with no length limit.
+- Given a member with comments, the full text is shown on the member's page and can be found by the member table search (REQ-019).
 
 **Nationality and FIDE (from REQ-004)**
 
@@ -65,8 +71,7 @@ Only the member number is required. Every other attribute is optional, but any v
 - Given a valid IBAN, the BIC and bank name are suggested automatically where possible and can be edited.
 - Given a new member, the bank account holder is filled in with the member's name and can be changed.
 - Given a BIC that is not 8 or 11 characters, it is rejected.
-- Given a board member without bank access, the IBAN is shown masked, for example DE89 **** **** 3000, and the BIC, bank name and account holder are hidden.
-- Given the treasurer or administrator, the full IBAN, BIC, bank name and account holder are shown.
+- Given any signed-in user (administrator, board member or treasurer), the full IBAN, BIC, bank name and account holder are shown and can be edited.
 - Given any view or change of bank details, the user, time and action are logged.
 - Given the database, IBANs are stored encrypted.
 
@@ -84,7 +89,12 @@ Confirmed by Meikel on 26 Dec 2026:
 - Parent details apply to members under 18.
 - Gender options are female, male and diverse.
 - All attributes except the member number are optional.
-- Full bank details are visible to the treasurer and administrator only; other board members see a masked IBAN.
+- ~~Full bank details are visible to the treasurer and administrator only; other board members see a masked IBAN.~~ Replaced on 29 Dec 2026, see below.
 - Storing children's data and bank details is signed off under GDPR.
 
-**Priority:** Must have · **Status:** Open · **Source:** Meikel, 26 Dec 2026
+Changed by Meikel on 29 Dec 2026:
+
+- Every user role (administrator, board member, treasurer) may see and edit the full bank details. There is no masking.
+- Each member has a free-text comments field of any length.
+
+**Priority:** Must have · **Status:** Open · **Source:** Meikel, 26 Dec 2026, updated 29 Dec 2026
