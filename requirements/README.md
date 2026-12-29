@@ -2,7 +2,7 @@
 
 Requirements for the club member management website, based on the project definition of 21 Dec 2026. Each file holds one requirement as a user story with acceptance criteria.
 
-Fee acceptance criteria use example rules until the club confirms its real fee rules.
+Fee rules follow the club's published fee structure (REQ-020); some details are still open there.
 
 | ID | Requirement | Priority | Status |
 | --- | --- | --- | --- |
@@ -22,3 +22,7 @@ Fee acceptance criteria use example rules until the club confirms its real fee r
 | REQ-014 | [Delete former members' data](REQ-014-delete-former-members-data.md) | Must have | Open |
 | REQ-015 | [Import existing members](REQ-015-import-existing-members.md) | Should have | Open |
 | REQ-016 | [Member attributes](REQ-016-member-attributes.md) | Must have | Open |
+| REQ-017 | [API-first design](REQ-017-api-first-design.md) | Must have | Open |
+| REQ-018 | [JSON export and import of all tables](REQ-018-json-export-and-import.md) | Should have | Open |
+| REQ-019 | [Member table with filters, search and downloads](REQ-019-member-table-filters-and-downloads.md) | Must have | Open |
+| REQ-020 | [Club fee structure](REQ-020-club-fee-structure.md) | Must have | Open |
