@@ -37,6 +37,7 @@ Only the member number is required. Every other attribute is optional, but any v
 | 25 | FIDE nation | Optional | Three-letter FIDE federation code picked from a list (for example GER) | All roles |
 | 26 | Bank name | Optional | Text, suggested automatically from the IBAN where possible and editable | All roles |
 | 27 | Bank account holder | Optional | Text; defaults to the member's name and can be changed, for example to a parent for a child member | All roles |
+| 28 | Comments | Optional | Free text of any length, line breaks kept | All roles |
 
 ## Acceptance criteria
 
@@ -48,6 +49,11 @@ Only the member number is required. Every other attribute is optional, but any v
 - Given an invalid value in any attribute, the member is not saved and the field is highlighted with a clear message.
 - Given a birth date in the future, the member is not saved.
 - Given an existing member, when any attribute is changed and saved, the new value is shown.
+
+**Comments**
+
+- Given the comments field, text of any length with line breaks can be entered and saved, with no length limit.
+- Given a member with comments, the full text is shown on the member's page and can be found by the member table search (REQ-019).
 
 **Nationality and FIDE (from REQ-004)**
 
@@ -89,5 +95,6 @@ Confirmed by Meikel on 26 Dec 2026:
 Changed by Meikel on 29 Dec 2026:
 
 - Every user role (administrator, board member, treasurer) may see and edit the full bank details. There is no masking.
+- Each member has a free-text comments field of any length.
 
 **Priority:** Must have · **Status:** Open · **Source:** Meikel, 26 Dec 2026, updated 29 Dec 2026

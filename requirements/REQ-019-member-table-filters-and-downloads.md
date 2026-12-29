@@ -8,7 +8,7 @@ This extends REQ-003 (Search and list members). Like every function, it is avail
 
 **Search**
 
-- Given a search text, members are listed whose name, birth name, member number, email, phone, city or FIDE ID contains it, ignoring upper and lower case.
+- Given a search text, members are listed whose name, birth name, member number, email, phone, city, FIDE ID or comments contains it, ignoring upper and lower case.
 - Given a search text, results update while typing.
 
 **Filters**
