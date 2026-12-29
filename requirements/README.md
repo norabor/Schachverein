@@ -26,3 +26,4 @@ Fee rules follow the club's published fee structure (REQ-020); some details are 
 | REQ-018 | [JSON export and import of all tables](REQ-018-json-export-and-import.md) | Should have | Open |
 | REQ-019 | [Member table with filters, search and downloads](REQ-019-member-table-filters-and-downloads.md) | Must have | Open |
 | REQ-020 | [Club fee structure](REQ-020-club-fee-structure.md) | Must have | Open |
+| REQ-021 | [Yearly fees and payments](REQ-021-yearly-fees-and-payments.md) | Must have | Open |
