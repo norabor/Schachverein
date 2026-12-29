@@ -1,0 +1,56 @@
+<?php
+
+/*
+ * FIDE federation codes (REQ-016, attribute 25). Three-letter codes as used
+ * in the FIDE rating list. Add or correct entries here when FIDE changes them.
+ */
+
+return [
+    'federations' => [
+        'AFG' => 'Afghanistan', 'ALB' => 'Albanien', 'ALG' => 'Algerien', 'AND' => 'Andorra',
+        'ANG' => 'Angola', 'ANT' => 'Antigua und Barbuda', 'ARG' => 'Argentinien', 'ARM' => 'Armenien',
+        'ARU' => 'Aruba', 'AUS' => 'Australien', 'AUT' => 'Österreich', 'AZE' => 'Aserbaidschan',
+        'BAH' => 'Bahamas', 'BRN' => 'Bahrain', 'BAN' => 'Bangladesch', 'BAR' => 'Barbados',
+        'BLR' => 'Belarus', 'BEL' => 'Belgien', 'BIZ' => 'Belize', 'BEN' => 'Benin', 'BER' => 'Bermuda',
+        'BHU' => 'Bhutan', 'BOL' => 'Bolivien', 'BIH' => 'Bosnien und Herzegowina', 'BOT' => 'Botswana',
+        'BRA' => 'Brasilien', 'IVB' => 'Britische Jungferninseln', 'BRU' => 'Brunei', 'BUL' => 'Bulgarien',
+        'BUR' => 'Burkina Faso', 'BDI' => 'Burundi', 'CAM' => 'Kambodscha', 'CMR' => 'Kamerun',
+        'CAN' => 'Kanada', 'CPV' => 'Kap Verde', 'CAY' => 'Kaimaninseln', 'CAF' => 'Zentralafrikanische Republik',
+        'CHA' => 'Tschad', 'CHI' => 'Chile', 'CHN' => 'China', 'TPE' => 'Chinesisch Taipeh', 'COL' => 'Kolumbien',
+        'COM' => 'Komoren', 'CGO' => 'Kongo', 'COD' => 'Kongo, Demokratische Republik', 'CRC' => 'Costa Rica',
+        'CIV' => 'Elfenbeinküste', 'CRO' => 'Kroatien', 'CUB' => 'Kuba', 'CYP' => 'Zypern', 'CZE' => 'Tschechien',
+        'DEN' => 'Dänemark', 'DJI' => 'Dschibuti', 'DMA' => 'Dominica', 'DOM' => 'Dominikanische Republik',
+        'ECU' => 'Ecuador', 'EGY' => 'Ägypten', 'ESA' => 'El Salvador', 'ENG' => 'England',
+        'GEQ' => 'Äquatorialguinea', 'ERI' => 'Eritrea', 'EST' => 'Estland', 'SWZ' => 'Eswatini',
+        'ETH' => 'Äthiopien', 'FAI' => 'Färöer', 'FIJ' => 'Fidschi', 'FIN' => 'Finnland', 'FRA' => 'Frankreich',
+        'GAB' => 'Gabun', 'GAM' => 'Gambia', 'GEO' => 'Georgien', 'GER' => 'Deutschland', 'GHA' => 'Ghana',
+        'GRE' => 'Griechenland', 'GRN' => 'Grenada', 'GUM' => 'Guam', 'GUA' => 'Guatemala', 'GCI' => 'Guernsey',
+        'GUY' => 'Guyana', 'HAI' => 'Haiti', 'HON' => 'Honduras', 'HKG' => 'Hongkong', 'HUN' => 'Ungarn',
+        'ISL' => 'Island', 'IND' => 'Indien', 'INA' => 'Indonesien', 'IRI' => 'Iran', 'IRQ' => 'Irak',
+        'IRL' => 'Irland', 'IOM' => 'Isle of Man', 'ISR' => 'Israel', 'ITA' => 'Italien', 'JAM' => 'Jamaika',
+        'JPN' => 'Japan', 'JCI' => 'Jersey', 'JOR' => 'Jordanien', 'KAZ' => 'Kasachstan', 'KEN' => 'Kenia',
+        'KOS' => 'Kosovo', 'KUW' => 'Kuwait', 'KGZ' => 'Kirgisistan', 'LAO' => 'Laos', 'LAT' => 'Lettland',
+        'LBN' => 'Libanon', 'LES' => 'Lesotho', 'LBR' => 'Liberia', 'LBA' => 'Libyen', 'LIE' => 'Liechtenstein',
+        'LTU' => 'Litauen', 'LUX' => 'Luxemburg', 'MAC' => 'Macau', 'MAD' => 'Madagaskar', 'MAW' => 'Malawi',
+        'MAS' => 'Malaysia', 'MDV' => 'Malediven', 'MLI' => 'Mali', 'MLT' => 'Malta', 'MTN' => 'Mauretanien',
+        'MRI' => 'Mauritius', 'MEX' => 'Mexiko', 'MDA' => 'Moldau', 'MNC' => 'Monaco', 'MGL' => 'Mongolei',
+        'MNE' => 'Montenegro', 'MAR' => 'Marokko', 'MOZ' => 'Mosambik', 'MYA' => 'Myanmar', 'NAM' => 'Namibia',
+        'NRU' => 'Nauru', 'NEP' => 'Nepal', 'NED' => 'Niederlande', 'NZL' => 'Neuseeland', 'NCA' => 'Nicaragua',
+        'NIG' => 'Niger', 'NGR' => 'Nigeria', 'MKD' => 'Nordmazedonien', 'NOR' => 'Norwegen', 'OMA' => 'Oman',
+        'PAK' => 'Pakistan', 'PLW' => 'Palau', 'PLE' => 'Palästina', 'PAN' => 'Panama', 'PNG' => 'Papua-Neuguinea',
+        'PAR' => 'Paraguay', 'PER' => 'Peru', 'PHI' => 'Philippinen', 'POL' => 'Polen', 'POR' => 'Portugal',
+        'PUR' => 'Puerto Rico', 'QAT' => 'Katar', 'ROU' => 'Rumänien', 'RUS' => 'Russland', 'RWA' => 'Ruanda',
+        'SKN' => 'St. Kitts und Nevis', 'LCA' => 'St. Lucia', 'VIN' => 'St. Vincent und die Grenadinen',
+        'SMR' => 'San Marino', 'STP' => 'São Tomé und Príncipe', 'KSA' => 'Saudi-Arabien', 'SCO' => 'Schottland',
+        'SEN' => 'Senegal', 'SRB' => 'Serbien', 'SEY' => 'Seychellen', 'SLE' => 'Sierra Leone', 'SGP' => 'Singapur',
+        'SVK' => 'Slowakei', 'SLO' => 'Slowenien', 'SOL' => 'Salomonen', 'SOM' => 'Somalia', 'RSA' => 'Südafrika',
+        'KOR' => 'Südkorea', 'SSD' => 'Südsudan', 'ESP' => 'Spanien', 'SRI' => 'Sri Lanka', 'SUD' => 'Sudan',
+        'SUR' => 'Suriname', 'SWE' => 'Schweden', 'SUI' => 'Schweiz', 'SYR' => 'Syrien', 'TJK' => 'Tadschikistan',
+        'TAN' => 'Tansania', 'THA' => 'Thailand', 'TLS' => 'Timor-Leste', 'TOG' => 'Togo', 'TGA' => 'Tonga',
+        'TTO' => 'Trinidad und Tobago', 'TUN' => 'Tunesien', 'TUR' => 'Türkei', 'TKM' => 'Turkmenistan',
+        'UGA' => 'Uganda', 'UKR' => 'Ukraine', 'UAE' => 'Vereinigte Arabische Emirate', 'USA' => 'USA',
+        'URU' => 'Uruguay', 'ISV' => 'Amerikanische Jungferninseln', 'UZB' => 'Usbekistan', 'VAN' => 'Vanuatu',
+        'VEN' => 'Venezuela', 'VIE' => 'Vietnam', 'WLS' => 'Wales', 'YEM' => 'Jemen', 'ZAM' => 'Sambia',
+        'ZIM' => 'Simbabwe', 'FID' => 'FIDE (ohne Föderation)',
+    ],
+];

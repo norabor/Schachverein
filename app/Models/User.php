@@ -3,45 +3,43 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Support\Permissions;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role'])]
-#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
-    protected $attributes = [
-        'role' => 'board_member',
-    ];
+    protected $fillable = ['name', 'email', 'password', 'role', 'active'];
+
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret'];
 
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => Role::class,
+            'active' => 'boolean',
             'two_factor_secret' => 'encrypted',
-            'two_factor_recovery_codes' => 'encrypted',
             'two_factor_confirmed_at' => 'datetime',
-            'disabled_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'email_verified_at' => 'datetime',
         ];
     }
 
-    public function isDisabled(): bool
+    public function hasTwoFactor(): bool
     {
-        return $this->disabled_at !== null;
+        return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
     }
 
-    public function canSeeBankDetails(): bool
+    /** @return list<string> */
+    public function abilities(): array
     {
-        return $this->role->canSeeBankDetails();
+        return Permissions::abilitiesFor($this->role);
     }
 }
