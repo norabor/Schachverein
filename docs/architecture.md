@@ -24,10 +24,10 @@ Kept in one place, `app/Support/Permissions.php`.
 | Imports (CSV, JSON), delete or anonymise members, GDPR data export | yes | no | no |
 | Accounts and roles, audit log | yes | no | no |
 
-The project definition's permission table was not available; this split
-follows the user stories (treasurer for money, administrator for accounts,
-imports and deletion) and the decisions of 29 Dec 2026 (every role sees and
-edits full bank details, every role may export).
+This split follows the user stories (treasurer for money, administrator for
+accounts, imports and deletion) and the decisions of 29 Dec 2026 (every role
+sees and edits full bank details, every role may export). Confirmed by Meikel
+on 29 Dec 2026.
 
 ## Fees (REQ-008, REQ-009, REQ-020, REQ-021)
 
@@ -45,7 +45,10 @@ edits full bank details, every role may export).
 - Year status: in preparation (calculate, override, change rules), billed (fees
   and rules frozen; payments and hand-made open fees still allowed), closed.
 
-## Assumptions to confirm
+## Assumptions
+
+Points 1 and 2 and the role table were confirmed by Meikel on 29 Dec 2026;
+the others are still open.
 
 1. **Joining on the first of a month:** the fee starts that same month (joining
    on 1 April charges April to December). Joining on any other day starts the
