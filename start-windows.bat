@@ -82,9 +82,34 @@ if errorlevel 1 (
     )
 )
 
+rem "podman compose" hands over to docker-compose, which talks to Podman through
+rem a Windows named pipe. That pipe is sometimes missing although the machine
+rem runs (for example after sleep or when the machine was started elsewhere).
+rem A restart of the machine creates it again.
+set "PIPE="
+for /f "delims=" %%p in ('podman machine inspect --format "{{.ConnectionInfo.PodmanPipe.Path}}" 2^>nul') do set "PIPE=%%p"
+if not "%PIPE:~0,2%"=="\\" set "PIPE="
+set "RESTART=0"
+if defined PIPE call :pipe_ok || set "RESTART=1"
+if "%RESTART%"=="1" (
+    echo The connection pipe of the Podman machine is missing. Restarting the machine ...
+    podman machine stop
+    podman machine start || goto :fail
+    call :pipe_ok || (
+        echo The pipe %PIPE% is still missing. Restart Podman Desktop or Windows and try again.
+        goto :fail
+    )
+)
+
 rem --- 4. Build and start the containers -----------------------------------
 echo Building and starting the containers ...
-podman compose up -d --build app || goto :fail
+podman compose up -d --build app || (
+    echo.
+    echo If the message above says it cannot connect to the docker API, run
+    echo   podman machine stop ^&^& podman machine start
+    echo and start this script again.
+    goto :fail
+)
 
 echo Building the interface ...
 podman compose run --rm assets || goto :fail
@@ -141,6 +166,10 @@ git merge --ff-only origin/%BRANCH% || (
     exit /b 1
 )
 exit /b 0
+
+:pipe_ok
+powershell -NoProfile -Command "if (Test-Path -LiteralPath '%PIPE%') { exit 0 } else { exit 1 }"
+exit /b %errorlevel%
 
 :fail
 echo.
