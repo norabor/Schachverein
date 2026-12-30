@@ -149,6 +149,10 @@ podman exec schachverein-app php artisan migrate --force || goto :fail
 
 set "SEED=0"
 if "%FRESH%"=="1" set "SEED=1"
+rem Also when there are no accounts yet, so there is always someone to sign in as.
+set "USERS="
+for /f "delims=" %%u in ('podman exec schachverein-app php artisan tinker --execute "echo \App\Models\User::count();" 2^>nul') do set "USERS=%%u"
+if "%USERS%"=="0" set "SEED=1"
 if /i "%OPTION%"=="demo" set "SEED=1"
 if "%SEED%"=="1" (
     echo Loading the demo data ...

@@ -53,8 +53,8 @@ not always create. Its containers are called `schachverein-app` and
 
 - Inside a copy of the repository it updates that copy. On its own in any
   folder it clones the repository into a `schachverein` subfolder.
-- The first run loads the demo data. Later runs keep your data; run
-  `start-windows.bat demo` to load the demo data again.
+- It loads the demo data when there are no accounts yet. Later runs keep your
+  data; run `start-windows.bat demo` to load the demo data again.
 - It stops instead of updating when your copy has local changes.
 - [`update-windows.bat`](update-windows.bat) only fetches the latest files and
   starts nothing. If your copy has local changes, it shows them and asks
