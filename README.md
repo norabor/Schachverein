@@ -56,6 +56,9 @@ not always create. Its containers are called `schachverein-app` and
 - The first run loads the demo data. Later runs keep your data; run
   `start-windows.bat demo` to load the demo data again.
 - It stops instead of updating when your copy has local changes.
+- [`update-windows.bat`](update-windows.bat) only fetches the latest files and
+  starts nothing. If your copy has local changes, it shows them and asks
+  before it overwrites them; files you added yourself stay.
 
 ## Without containers
 
