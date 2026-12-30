@@ -89,8 +89,9 @@ rem A restart of the machine creates it again.
 set "PIPE="
 for /f "delims=" %%p in ('podman machine inspect --format "{{.ConnectionInfo.PodmanPipe.Path}}" 2^>nul') do set "PIPE=%%p"
 if not "%PIPE:~0,2%"=="\\" set "PIPE="
-if defined PIPE call :pipe_ok
-if defined PIPE if errorlevel 1 (
+set "RESTART=0"
+if defined PIPE call :pipe_ok || set "RESTART=1"
+if "%RESTART%"=="1" (
     echo The connection pipe of the Podman machine is missing. Restarting the machine ...
     podman machine stop
     podman machine start || goto :fail
