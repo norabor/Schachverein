@@ -7,13 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SepaMandate extends Model
 {
-    protected $fillable = ['reference', 'signed_on', 'revoked_on'];
+    protected $fillable = ['member_id', 'reference', 'signed_on', 'revoked_on'];
 
     protected function casts(): array
     {
         return [
-            'signed_on' => 'date',
-            'revoked_on' => 'date',
+            'signed_on' => 'date:Y-m-d',
+            'revoked_on' => 'date:Y-m-d',
         ];
     }
 

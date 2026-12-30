@@ -2,47 +2,29 @@
 
 namespace Database\Factories;
 
-use App\Enums\Gender;
 use App\Models\Member;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<Member>
- */
+/** @extends Factory<Member> */
 class MemberFactory extends Factory
 {
     public function definition(): array
     {
-        $entry = fake()->dateTimeBetween('-30 years', 'now');
+        $first = fake('de_DE')->firstName();
+        $last = fake('de_DE')->lastName();
 
         return [
             'member_number' => (string) fake()->unique()->numberBetween(1000, 999999),
-            'first_name' => fake()->firstName(),
-            'last_name' => fake()->lastName(),
-            'street' => fake()->streetAddress(),
-            'zip_code' => fake()->numerify('#####'),
-            'city' => fake()->city(),
+            'first_name' => $first,
+            'last_name' => $last,
+            'street' => fake('de_DE')->streetAddress(),
+            'zip' => (string) fake()->numberBetween(53111, 53229),
+            'city' => 'Bonn',
             'country' => 'DE',
-            'birth_date' => fake()->dateTimeBetween('-80 years', '-6 years'),
-            'place_of_birth' => fake()->city(),
-            'gender' => fake()->randomElement(Gender::cases()),
-            'email' => fake()->unique()->safeEmail(),
-            'mobile_phone' => '+49 151 '.fake()->numerify('#######'),
-            'entry_date' => $entry,
+            'birth_date' => fake()->dateTimeBetween('-70 years', '-20 years')->format('Y-m-d'),
+            'email' => strtolower($first.'.'.$last.fake()->numberBetween(1, 99).'@example.org'),
+            'entry_date' => fake()->dateTimeBetween('-15 years', '-1 year')->format('Y-m-d'),
+            'membership_type' => 'active',
         ];
-    }
-
-    public function archived(): static
-    {
-        return $this->state(fn () => ['leave_date' => now()->subMonth()]);
-    }
-
-    public function minor(): static
-    {
-        return $this->state(fn () => [
-            'birth_date' => fake()->dateTimeBetween('-17 years', '-6 years'),
-            'mother_name' => fake()->name('female'),
-            'mother_email' => fake()->safeEmail(),
-        ]);
     }
 }

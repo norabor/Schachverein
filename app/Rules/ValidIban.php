@@ -10,14 +10,8 @@ class ValidIban implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! is_string($value)) {
-            $fail('The IBAN is not valid.');
-
-            return;
-        }
-
-        if ($error = Iban::error($value)) {
-            $fail($error);
+        if (! is_string($value) || ($error = Iban::error($value)) !== null) {
+            $fail($error ?? 'Die IBAN ist ungültig.');
         }
     }
 }

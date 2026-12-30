@@ -5,14 +5,14 @@ namespace Tests;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Laravel\Sanctum\Sanctum;
 
 abstract class TestCase extends BaseTestCase
 {
-    /** Sign in as an officer with two-factor sign-in set up. */
-    protected function signIn(Role $role = Role::BoardMember, array $attributes = []): User
+    protected function actingAsRole(Role $role = Role::Admin): User
     {
-        $user = User::factory()->withTwoFactor()->create(['role' => $role, ...$attributes]);
-        $this->actingAs($user);
+        $user = User::factory()->role($role)->create();
+        Sanctum::actingAs($user);
 
         return $user;
     }

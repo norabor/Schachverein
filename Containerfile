@@ -6,13 +6,10 @@ RUN apt-get update \
     && docker-php-ext-install pdo_mysql zip intl bcmath opcache \
     && rm -rf /var/lib/apt/lists/*
 
-# Cache compiled PHP files. Without this every request reads hundreds of
-# files from the mounted code folder, which is very slow on Windows and macOS.
+# Cache compiled PHP files; much faster with a mounted code folder on Windows and macOS.
 RUN { \
       echo 'opcache.enable=1'; \
       echo 'opcache.enable_cli=1'; \
-      echo 'opcache.memory_consumption=128'; \
-      echo 'opcache.max_accelerated_files=20000'; \
       echo 'opcache.revalidate_freq=2'; \
       echo 'realpath_cache_size=4096K'; \
       echo 'realpath_cache_ttl=600'; \

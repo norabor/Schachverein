@@ -7,116 +7,92 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Loads the Deutsche Bundesbank bank code file (Bankleitzahlendatei) so
- * that BIC and bank name can be suggested from a German IBAN (REQ-005).
+ * Loads the bank directory used to suggest BIC and bank name (REQ-005).
  *
- * Download the file in "TXT" or "CSV" format from
- * https://www.bundesbank.de/de/aufgaben/unbarer-zahlungsverkehr/serviceangebot/bankleitzahlen
- * and run this command again whenever the Bundesbank publishes a new one
- * (every three months).
+ * Accepts the Bundesbank "Bankleitzahlendatei" (download from
+ * bundesbank.de, as text file with fixed columns or as CSV) or the
+ * simple CSV in database/data/banks.csv (country;bank_code;bic;name).
  */
 class ImportBanks extends Command
 {
-    protected $signature = 'banks:import {file : Path to the Bundesbank bank code file (TXT or CSV)}';
+    protected $signature = 'banks:import {file? : Path to the file; default database/data/banks.csv}';
 
-    protected $description = 'Import the Bundesbank bank code file to suggest BIC and bank name from IBANs';
+    protected $description = 'Import the bank directory (BIC and bank name per bank code)';
 
     public function handle(): int
     {
-        $path = $this->argument('file');
+        $path = $this->argument('file') ?? database_path('data/banks.csv');
         if (! is_readable($path)) {
-            $this->error("Cannot read {$path}.");
+            $this->error("File not found: $path");
 
             return self::FAILURE;
         }
-
-        $content = file_get_contents($path);
-        if (! mb_check_encoding($content, 'UTF-8')) {
-            $content = mb_convert_encoding($content, 'UTF-8', 'ISO-8859-1');
+        $contents = file_get_contents($path);
+        if (! mb_check_encoding($contents, 'UTF-8')) {
+            $contents = mb_convert_encoding($contents, 'UTF-8', 'ISO-8859-1');
         }
-        $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
-        $lines = preg_split('/\r\n|\r|\n/', $content, -1, PREG_SPLIT_NO_EMPTY);
+        $lines = preg_split('/\r\n|\n|\r/', trim($contents));
+        $first = $lines[0] ?? '';
+        $rows = match (true) {
+            str_starts_with($first, 'country;') => $this->simpleCsv($lines),
+            str_contains($first, 'Bankleitzahl') => $this->bundesbankCsv($lines),
+            default => $this->bundesbankText($lines),
+        };
 
-        $banks = str_contains($lines[0] ?? '', 'Bankleitzahl')
-            ? $this->parseCsv($lines)
-            : $this->parseFixedWidth($lines);
-
-        if ($banks === []) {
-            $this->error('No banks found. Is this the Bundesbank bank code file?');
-
-            return self::FAILURE;
-        }
-
-        DB::transaction(function () use ($banks) {
-            Bank::where('country', 'DE')->delete();
-            $now = now();
-            foreach (array_chunk(array_values($banks), 500) as $chunk) {
-                Bank::insert(array_map(fn (array $bank) => [...$bank, 'country' => 'DE', 'created_at' => $now, 'updated_at' => $now], $chunk));
+        $count = 0;
+        DB::transaction(function () use ($rows, &$count) {
+            foreach ($rows as $row) {
+                if ($row['bank_code'] === '' || $row['name'] === '') {
+                    continue;
+                }
+                Bank::upsert([$row], ['country', 'bank_code'], ['bic', 'name']);
+                $count++;
             }
         });
-
-        $this->info(count($banks).' banks imported.');
+        $this->info("Imported $count banks.");
 
         return self::SUCCESS;
     }
 
-    /**
-     * Fixed-width TXT file: bank code in columns 1-8, "1" in column 9 for the
-     * bank's main entry, name in 10-67 and BIC in 140-150.
-     *
-     * @param  list<string>  $lines
-     * @return array<string, array{bank_code: string, bic: ?string, name: string}>
-     */
-    private function parseFixedWidth(array $lines): array
+    private function simpleCsv(array $lines): iterable
     {
-        $banks = [];
+        foreach (array_slice($lines, 1) as $line) {
+            [$country, $code, $bic, $name] = array_pad(str_getcsv($line, ';', '"', ''), 4, '');
+            yield ['country' => strtoupper(trim($country)), 'bank_code' => trim($code), 'bic' => trim($bic) ?: null, 'name' => trim($name)];
+        }
+    }
+
+    /** Fixed columns: code 1-8, feature 9, name 10-67, short name 108-134, BIC 140-150. */
+    private function bundesbankText(array $lines): iterable
+    {
         foreach ($lines as $line) {
-            if (mb_strlen($line) < 150 || ! preg_match('/^\d{8}$/', mb_substr($line, 0, 8))) {
+            if (mb_substr($line, 8, 1) !== '1') {
+                continue; // only the main entry of each bank code
+            }
+            yield [
+                'country' => 'DE',
+                'bank_code' => trim(mb_substr($line, 0, 8)),
+                'bic' => trim(mb_substr($line, 139, 11)) ?: null,
+                'name' => trim(mb_substr($line, 107, 27)) ?: trim(mb_substr($line, 9, 58)),
+            ];
+        }
+    }
+
+    private function bundesbankCsv(array $lines): iterable
+    {
+        $header = array_map('trim', str_getcsv(array_shift($lines), ';', '"', ''));
+        $idx = array_flip($header);
+        foreach ($lines as $line) {
+            $v = str_getcsv($line, ';', '"', '');
+            if (($v[$idx['Merkmal'] ?? 1] ?? '') !== '1') {
                 continue;
             }
-            $this->add($banks, mb_substr($line, 0, 8), mb_substr($line, 8, 1), mb_substr($line, 9, 58), mb_substr($line, 139, 11));
-        }
-
-        return $banks;
-    }
-
-    /**
-     * CSV file with a heading row: Bankleitzahl;Merkmal;Bezeichnung;...;BIC;...
-     *
-     * @param  list<string>  $lines
-     * @return array<string, array{bank_code: string, bic: ?string, name: string}>
-     */
-    private function parseCsv(array $lines): array
-    {
-        $header = array_map(fn ($h) => trim($h, " \"\t"), str_getcsv(array_shift($lines), ';', '"', ''));
-        $index = array_flip($header);
-        foreach (['Bankleitzahl', 'Merkmal', 'Bezeichnung', 'BIC'] as $column) {
-            if (! isset($index[$column])) {
-                return [];
-            }
-        }
-
-        $banks = [];
-        foreach ($lines as $line) {
-            $row = str_getcsv($line, ';', '"', '');
-            $this->add($banks, $row[$index['Bankleitzahl']] ?? '', $row[$index['Merkmal']] ?? '', $row[$index['Bezeichnung']] ?? '', $row[$index['BIC']] ?? '');
-        }
-
-        return $banks;
-    }
-
-    /** @param  array<string, array{bank_code: string, bic: ?string, name: string}>  $banks */
-    private function add(array &$banks, string $code, string $feature, string $name, string $bic): void
-    {
-        $code = trim($code);
-        $bic = trim($bic) ?: null;
-        if (! preg_match('/^\d{8}$/', $code)) {
-            return;
-        }
-
-        // The main entry (feature 1) wins over branch entries of the same bank code.
-        if (! isset($banks[$code]) || trim($feature) === '1') {
-            $banks[$code] = ['bank_code' => $code, 'bic' => $bic ?? ($banks[$code]['bic'] ?? null), 'name' => trim($name)];
+            yield [
+                'country' => 'DE',
+                'bank_code' => trim($v[$idx['Bankleitzahl']] ?? ''),
+                'bic' => trim($v[$idx['BIC']] ?? '') ?: null,
+                'name' => trim($v[$idx['Kurzbezeichnung']] ?? '') ?: trim($v[$idx['Bezeichnung']] ?? ''),
+            ];
         }
     }
 }

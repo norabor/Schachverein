@@ -32,8 +32,19 @@ jobs:
           extensions: pdo_mysql, intl, bcmath, zip
           coverage: none
 
-      - name: Install dependencies
+      # Node.js 24 builds the interface (Bootstrap, Alpine.js) with Vite.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Install and build the interface
+        run: |
+          npm ci
+          npm run build
 
       - name: Prepare environment
         run: |

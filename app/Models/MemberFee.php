@@ -2,25 +2,34 @@
 
 namespace App\Models;
 
+use App\Enums\FeeStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MemberFee extends Model
 {
     protected $fillable = [
-        'fee_year_id',
-        'fee_category_id',
-        'calculated_cents',
-        'breakdown',
-        'override_cents',
-        'override_reason',
+        'member_id', 'fee_year_id', 'category_key', 'calculated_cents', 'amount_cents', 'breakdown',
+        'hints', 'is_manual', 'manual_reason', 'created_by',
+    ];
+
+    protected $attributes = [
+        'paid_cents' => 0,
+        'status' => 'open',
+        'is_manual' => false,
     ];
 
     protected function casts(): array
     {
         return [
+            'calculated_cents' => 'integer',
+            'amount_cents' => 'integer',
+            'paid_cents' => 'integer',
+            'status' => FeeStatus::class,
             'breakdown' => 'array',
-            'overridden_at' => 'datetime',
+            'hints' => 'array',
+            'is_manual' => 'boolean',
         ];
     }
 
@@ -34,19 +43,25 @@ class MemberFee extends Model
         return $this->belongsTo(FeeYear::class);
     }
 
-    public function category(): BelongsTo
+    public function payments(): HasMany
     {
-        return $this->belongsTo(FeeCategory::class, 'fee_category_id');
+        return $this->hasMany(Payment::class)->orderBy('paid_on');
     }
 
-    /** Overridden fees are marked as manual in lists and exports (REQ-010). */
-    public function isManual(): bool
+    public function openCents(): int
     {
-        return $this->override_cents !== null;
+        return $this->amount_cents - $this->paid_cents;
     }
 
-    public function amountCents(): int
+    /** Recomputes the paid amount and status from the stored payments (REQ-021). */
+    public function refreshPaymentStatus(): void
     {
-        return $this->override_cents ?? $this->calculated_cents;
+        $this->paid_cents = (int) $this->payments()->sum('amount_cents');
+        $this->status = match (true) {
+            $this->paid_cents >= $this->amount_cents => FeeStatus::Paid,
+            $this->paid_cents > 0 => FeeStatus::Partial,
+            default => FeeStatus::Open,
+        };
+        $this->save();
     }
 }
