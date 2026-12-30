@@ -18,6 +18,12 @@ enum Role: string
         return $this !== self::BoardMember;
     }
 
+    /** Officer accounts, the member import and the audit log (REQ-013, REQ-015). */
+    public function canAdminister(): bool
+    {
+        return $this === self::Administrator;
+    }
+
     public function label(): string
     {
         return match ($this) {

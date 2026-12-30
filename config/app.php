@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Times are stored in UTC and shown to officers in this time zone.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Europe/Berlin'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
