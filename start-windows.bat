@@ -5,7 +5,7 @@ rem  with Podman on Windows.
 rem
 rem  Needs: Git for Windows  (https://git-scm.com/download/win)
 rem         Podman           (https://podman.io/docs/installation)
-rem         with "podman compose" working (Podman Desktop sets this up).
+rem         No compose tool is needed: the script uses plain podman commands.
 rem
 rem  Use:   start-windows.bat          update and start
 rem         start-windows.bat demo     also load the demo accounts and members
@@ -82,37 +82,51 @@ if errorlevel 1 (
     )
 )
 
-rem "podman compose" hands over to docker-compose, which talks to Podman through
-rem a Windows named pipe. That pipe is sometimes missing although the machine
-rem runs (for example after sleep or when the machine was started elsewhere).
-rem A restart of the machine creates it again.
-set "PIPE="
-for /f "delims=" %%p in ('podman machine inspect --format "{{.ConnectionInfo.PodmanPipe.Path}}" 2^>nul') do set "PIPE=%%p"
-if not "%PIPE:~0,2%"=="\\" set "PIPE="
-set "RESTART=0"
-if defined PIPE call :pipe_ok || set "RESTART=1"
-if "%RESTART%"=="1" (
-    echo The connection pipe of the Podman machine is missing. Restarting the machine ...
-    podman machine stop
-    podman machine start || goto :fail
-    call :pipe_ok || (
-        echo The pipe %PIPE% is still missing. Restart Podman Desktop or Windows and try again.
-        goto :fail
-    )
-)
-
 rem --- 4. Build and start the containers -----------------------------------
-echo Building and starting the containers ...
-podman compose up -d --build app || (
-    echo.
-    echo If the message above says it cannot connect to the docker API, run
-    echo   podman machine stop ^&^& podman machine start
-    echo and start this script again.
-    goto :fail
-)
+rem This uses plain podman commands instead of "podman compose": on Windows
+rem compose hands over to docker-compose, which needs a named pipe that the
+rem Podman machine does not always create. The containers match compose.yaml,
+rem and the volumes have the same names, so the data is shared with compose.
+set "SRCDIR=%SRC:~0,-1%"
+set "DB_ENV=-e DB_CONNECTION=mariadb -e DB_HOST=db -e DB_PORT=3306 -e DB_DATABASE=schachverein -e DB_USERNAME=schachverein -e DB_PASSWORD=secret"
+
+podman network exists schachverein || podman network create schachverein >nul || goto :fail
+
+echo Starting the database ...
+podman rm -f schachverein-db >nul 2>&1
+podman run -d --name schachverein-db --network schachverein --network-alias db ^
+    -p 3306:3306 ^
+    -e MARIADB_DATABASE=schachverein -e MARIADB_USER=schachverein ^
+    -e MARIADB_PASSWORD=secret -e MARIADB_ROOT_PASSWORD=root ^
+    -v schachverein_db-data:/var/lib/mysql ^
+    docker.io/library/mariadb:10.11 >nul || goto :fail
+
+echo Building the app image ...
+podman build -t schachverein-app -f Containerfile . || goto :fail
 
 echo Building the interface ...
-podman compose run --rm assets || goto :fail
+podman run --rm -w /app -v "%SRCDIR%:/app" -v schachverein_node_modules:/app/node_modules ^
+    docker.io/library/node:24-slim sh -c "npm ci && npm run build" || goto :fail
+
+echo Waiting for the database ...
+set /a TRIES=0
+:waitdb
+podman exec schachverein-db healthcheck.sh --connect --innodb_initialized >nul 2>&1 && goto :dbready
+set /a TRIES+=1
+if %TRIES% geq 60 (
+    echo The database did not start within 3 minutes. Its log:
+    podman logs --tail 40 schachverein-db
+    goto :fail
+)
+timeout /t 3 /nobreak >nul
+goto :waitdb
+:dbready
+
+echo Starting the app ...
+podman rm -f schachverein-app >nul 2>&1
+podman run -d --name schachverein-app --network schachverein -p 8000:8000 ^
+    -v "%SRCDIR%:/var/www/html" -v schachverein_vendor:/var/www/html/vendor ^
+    %DB_ENV% schachverein-app sh -c "[ -f .env ] || cp .env.example .env; [ -f vendor/autoload.php ] || composer install --no-interaction; grep -q '^APP_KEY=base64' .env || php artisan key:generate --force; exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload" >nul || goto :fail
 
 rem --- 5. Wait for the app -------------------------------------------------
 echo Waiting for the app at %APP_URL% (the first start installs PHP packages) ...
@@ -122,7 +136,7 @@ curl -s -o nul "%APP_URL%" && goto :ready
 set /a TRIES+=1
 if %TRIES% geq 100 (
     echo The app did not start within 5 minutes. Its log:
-    podman compose logs --tail 40 app
+    podman logs --tail 40 schachverein-app
     goto :fail
 )
 timeout /t 3 /nobreak >nul
@@ -131,21 +145,21 @@ goto :wait
 
 rem --- 6. Database ---------------------------------------------------------
 echo Updating the database ...
-podman compose exec -T app php artisan migrate --force || goto :fail
+podman exec schachverein-app php artisan migrate --force || goto :fail
 
 set "SEED=0"
 if "%FRESH%"=="1" set "SEED=1"
 if /i "%OPTION%"=="demo" set "SEED=1"
 if "%SEED%"=="1" (
     echo Loading the demo data ...
-    podman compose exec -T app php artisan db:seed --class=DemoSeeder --force || goto :fail
+    podman exec schachverein-app php artisan db:seed --class=DemoSeeder --force || goto :fail
 )
 
 rem --- 7. Done -------------------------------------------------------------
 echo.
 echo The app is running at %APP_URL%
 echo Demo sign-in ^(if the demo data is loaded^): admin@example.com / Demo-Passwort-2027!
-echo Stop it with:  cd /d "%SRC%" ^&^& podman compose down
+echo Stop it with:  podman stop schachverein-app schachverein-db
 echo.
 start "" "%APP_URL%"
 pause
@@ -166,10 +180,6 @@ git merge --ff-only origin/%BRANCH% || (
     exit /b 1
 )
 exit /b 0
-
-:pipe_ok
-powershell -NoProfile -Command "if (Test-Path -LiteralPath '%PIPE%') { exit 0 } else { exit 1 }"
-exit /b %errorlevel%
 
 :fail
 echo.

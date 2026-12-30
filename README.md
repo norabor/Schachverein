@@ -45,8 +45,11 @@ interface with `podman compose run --rm assets`.
 [`start-windows.bat`](start-windows.bat) does all of the above. It fetches the
 latest source from GitHub (`main`), starts the Podman machine if needed,
 builds and starts the containers, builds the interface, updates the database
-and opens http://localhost:8000. It needs Git for Windows and Podman (Podman
-Desktop sets up `podman compose`).
+and opens http://localhost:8000. It needs Git for Windows and Podman. It uses
+plain `podman` commands instead of `podman compose`, because on Windows compose
+hands over to docker-compose, which needs a named pipe the Podman machine does
+not always create. Its containers are called `schachverein-app` and
+`schachverein-db`; stop them with `podman stop schachverein-app schachverein-db`.
 
 - Inside a copy of the repository it updates that copy. On its own in any
   folder it clones the repository into a `schachverein` subfolder.
