@@ -110,7 +110,7 @@ return [
             'responses' => ['200' => ['description' => 'Datei']] + $errors])],
         '/members/next-number' => ['get' => $op('Mitglieder', 'Nächste freie Mitgliedsnummer', ['responses' => $ok($data(['type' => 'object', 'properties' => ['member_number' => ['type' => 'string']]])) + $errors])],
         '/members/{member}' => [
-            'get' => $op('Mitglieder', 'Mitglied mit allen Angaben (wird protokolliert, wenn Bankdaten enthalten sind)', ['parameters' => [$member], 'responses' => $ok($data($ref('Member'))) + $errors]),
+            'get' => $op('Mitglieder', 'Mitglied mit allen Angaben', ['parameters' => [$member], 'responses' => $ok($data($ref('Member'))) + $errors]),
             'patch' => $op('Mitglieder', 'Mitglied ändern (nur gesendete Felder)', ['parameters' => [$member]] + $body($ref('MemberInput')) + ['responses' => $ok($data($ref('Member'))) + $errors]),
             'delete' => $op('Mitglieder', 'Mitglied mit allen Daten löschen; die Nummer bleibt gesperrt (nur Administrator)', ['parameters' => [$member], 'responses' => $noContent + $errors]),
         ],

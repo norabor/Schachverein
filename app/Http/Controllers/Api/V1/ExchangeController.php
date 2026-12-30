@@ -37,9 +37,6 @@ class ExchangeController extends Controller
             $names = [$table];
         }
         Audit::log('export.json', null, ['tables' => $names]);
-        if (array_intersect($names, ['members'])) {
-            Audit::log('bank.viewed', null, ['view' => 'json_export']);
-        }
 
         return TabularFile::json(sprintf('schachverein-%s-%s.json', $table, now()->format('Y-m-d')), $payload);
     }

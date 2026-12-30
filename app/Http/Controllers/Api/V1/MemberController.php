@@ -31,11 +31,6 @@ class MemberController extends Controller
         $columns = $this->columns($request);
         $rows = $page->getCollection()->map(fn (Member $m) => MemberResource::values($m));
 
-        if (array_filter($columns, fn ($c) => MemberColumns::isBank($c)) && $rows->isNotEmpty()) {
-            Audit::log('bank.viewed', null, ['view' => 'member_table', 'members' => $rows->count(),
-                'columns' => array_values(array_filter($columns, fn ($c) => MemberColumns::isBank($c)))]);
-        }
-
         return response()->json([
             'data' => $rows->values(),
             'meta' => [
@@ -58,9 +53,6 @@ class MemberController extends Controller
 
         Audit::log('export.members', null, ['format' => $format, 'members' => $rows->count(), 'columns' => $columns,
             'filters' => collect($request->query())->except(['format', 'columns', 'page', 'per_page'])->all()]);
-        if (array_filter($columns, fn ($c) => MemberColumns::isBank($c))) {
-            Audit::log('bank.viewed', null, ['view' => 'member_download', 'format' => $format, 'members' => $rows->count()]);
-        }
 
         $name = 'mitglieder-'.Carbon::now()->format('Y-m-d');
         if ($format === 'json') {
@@ -89,9 +81,6 @@ class MemberController extends Controller
     public function show(Member $member): JsonResponse
     {
         $this->authorize('members.view');
-        if ($member->iban || $member->bic || $member->bank_name || $member->account_holder) {
-            Audit::log('bank.viewed', $member, ['view' => 'member']);
-        }
 
         return response()->json(['data' => MemberResource::values($member)]);
     }

@@ -70,6 +70,6 @@ the others are still open.
 
 ## Logging (REQ-006, REQ-012, REQ-018, REQ-021)
 
-`audit_logs` records sign-ins, every view of bank details (member page, table
-with bank columns, downloads, fee list, JSON export), every change, every
-export and import, hand-made fees, overrides and payments.
+`audit_logs` records sign-ins, every change (bank details included), every
+export and import, hand-made fees, overrides and payments. Viewing data is not
+logged (Meikel, 30 Dec 2026).

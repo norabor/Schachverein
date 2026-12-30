@@ -6,7 +6,7 @@
 
 - Given a signed-in user with the role administrator, board member or treasurer, the full bank details are shown and can be edited (changed by Meikel, 29 Dec 2026: no masking for any of these roles).
 - Given someone who is not signed in, no bank details are shown.
-- Given any view or change of bank details, the user, time and action are logged.
+- Given any change of bank details, the user, time and action are logged. Viewing them is not logged (changed by Meikel, 30 Dec 2026).
 - Given the database, IBANs are stored encrypted.
 
 **Priority:** Must have · **Status:** Open · **Source:** Meikel, 21 Dec 2026, updated 29 Dec 2026
