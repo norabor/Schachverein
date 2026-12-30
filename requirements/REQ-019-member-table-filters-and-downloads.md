@@ -29,6 +29,6 @@ This extends REQ-003 (Search and list members). Like every function, it is avail
 - Given the table, the shown list can be downloaded as CSV, JSON or Excel (.xlsx).
 - Given a download, it holds exactly the members that match the current search and filters, with the visible columns in the shown order and sorting.
 - Given a CSV download, it uses UTF-8 so umlauts open correctly in Excel.
-- Given a download that contains bank details, they are shown in full, as in the table (REQ-006), and the download is logged.
+- Given a download that contains bank details, they are shown in full, as in the table (REQ-006). Downloads are not logged (changed by Meikel, 30 Dec 2026).
 
 **Priority:** Must have · **Status:** Open · **Source:** Meikel, 29 Dec 2026

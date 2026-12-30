@@ -72,7 +72,7 @@ Only the member number is required. Every other attribute is optional, but any v
 - Given a new member, the bank account holder is filled in with the member's name and can be changed.
 - Given a BIC that is not 8 or 11 characters, it is rejected.
 - Given any signed-in user (administrator, board member or treasurer), the full IBAN, BIC, bank name and account holder are shown and can be edited.
-- Given any view or change of bank details, the user, time and action are logged.
+- Given any change of bank details, the user, time and action are logged. Viewing them is not logged (changed by Meikel, 30 Dec 2026).
 - Given the database, IBANs are stored encrypted.
 
 **Entry and leave (from REQ-002)**

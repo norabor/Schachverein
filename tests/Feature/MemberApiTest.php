@@ -77,7 +77,7 @@ class MemberApiTest extends TestCase
             ->assertJsonPath('data.comments', rtrim($comment));
     }
 
-    public function test_bank_details_are_encrypted_visible_to_every_role_and_logged(): void
+    public function test_bank_details_are_encrypted_visible_to_every_role_and_changes_logged(): void
     {
         $this->actingAsRole(Role::Board);
         $id = $this->postJson('/api/v1/members', ['member_number' => '1', 'first_name' => 'Erika', 'last_name' => 'Muster',
@@ -87,7 +87,7 @@ class MemberApiTest extends TestCase
         $this->assertStringNotContainsString('DE89', $raw);
         $this->getJson("/api/v1/members/$id")->assertJsonPath('data.iban', 'DE89370400440532013000')
             ->assertJsonPath('data.account_holder', 'Erika Muster');
-        $this->assertTrue(AuditLog::where('action', 'bank.viewed')->where('subject_id', $id)->exists());
+        $this->assertFalse(AuditLog::where('action', 'bank.viewed')->exists());
         $this->assertTrue(AuditLog::where('action', 'bank.changed')->where('subject_id', $id)->exists());
     }
 
@@ -139,7 +139,7 @@ class MemberApiTest extends TestCase
         $this->assertSame(['last_name' => 'Müller'], $json['rows'][0]);
 
         $this->get('/api/v1/members/export?format=xlsx')->assertOk()->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        $this->assertSame(3, AuditLog::where('action', 'export.members')->count());
+        $this->assertFalse(AuditLog::where('action', 'like', 'export.%')->exists());
     }
 
     public function test_anonymise_keeps_accounting_data(): void

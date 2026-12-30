@@ -11,7 +11,6 @@ use App\Services\Exchange\TabularFile;
 use App\Services\MemberColumns;
 use App\Services\MemberQuery;
 use App\Services\MemberService;
-use App\Support\Audit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -30,11 +29,6 @@ class MemberController extends Controller
         $page = MemberQuery::build($params)->paginate($perPage)->withQueryString();
         $columns = $this->columns($request);
         $rows = $page->getCollection()->map(fn (Member $m) => MemberResource::values($m));
-
-        if (array_filter($columns, fn ($c) => MemberColumns::isBank($c)) && $rows->isNotEmpty()) {
-            Audit::log('bank.viewed', null, ['view' => 'member_table', 'members' => $rows->count(),
-                'columns' => array_values(array_filter($columns, fn ($c) => MemberColumns::isBank($c)))]);
-        }
 
         return response()->json([
             'data' => $rows->values(),
@@ -55,12 +49,6 @@ class MemberController extends Controller
         $members = MemberQuery::build($request->query())->get();
         $rows = $members->map(fn (Member $m) => MemberResource::values($m));
         $all = MemberColumns::all();
-
-        Audit::log('export.members', null, ['format' => $format, 'members' => $rows->count(), 'columns' => $columns,
-            'filters' => collect($request->query())->except(['format', 'columns', 'page', 'per_page'])->all()]);
-        if (array_filter($columns, fn ($c) => MemberColumns::isBank($c))) {
-            Audit::log('bank.viewed', null, ['view' => 'member_download', 'format' => $format, 'members' => $rows->count()]);
-        }
 
         $name = 'mitglieder-'.Carbon::now()->format('Y-m-d');
         if ($format === 'json') {
@@ -89,9 +77,6 @@ class MemberController extends Controller
     public function show(Member $member): JsonResponse
     {
         $this->authorize('members.view');
-        if ($member->iban || $member->bic || $member->bank_name || $member->account_holder) {
-            Audit::log('bank.viewed', $member, ['view' => 'member']);
-        }
 
         return response()->json(['data' => MemberResource::values($member)]);
     }
@@ -171,7 +156,6 @@ class MemberController extends Controller
     public function dataExport(Member $member): Response
     {
         $this->authorize('members.data-export');
-        Audit::log('member.data_exported', $member);
         $member->load(['mandates', 'fees.feeYear', 'fees.payments']);
 
         return TabularFile::json('mitglied-'.$member->member_number.'-daten.json', [

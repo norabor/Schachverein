@@ -5,7 +5,7 @@
         <div class="col-12 col-lg-5">
             <section class="card"><div class="card-body">
                 <h2 class="h5">Export als JSON</h2>
-                <p class="small text-body-secondary">Für Sicherung, Umzug oder Bearbeitung. Enthält die vollständigen Bankdaten. Passwörter und Zwei-Faktor-Schlüssel werden nie exportiert. Jeder Export wird protokolliert.</p>
+                <p class="small text-body-secondary">Für Sicherung, Umzug oder Bearbeitung. Enthält die vollständigen Bankdaten. Passwörter und Zwei-Faktor-Schlüssel werden nie exportiert.</p>
                 <label for="exp-table" class="form-label">Tabelle</label>
                 <select id="exp-table" class="form-select mb-3" x-model="exportTable">
                     <option value="all">Alle Tabellen in einer Datei</option>

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Services\Exchange\Importer;
 use App\Services\Exchange\Tables;
 use App\Services\Exchange\TabularFile;
-use App\Support\Audit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -35,10 +34,6 @@ class ExchangeController extends Controller
             abort_unless($definition, 404, 'Unbekannte Tabelle.');
             $payload = $meta + Tables::export($definition);
             $names = [$table];
-        }
-        Audit::log('export.json', null, ['tables' => $names]);
-        if (array_intersect($names, ['members'])) {
-            Audit::log('bank.viewed', null, ['view' => 'json_export']);
         }
 
         return TabularFile::json(sprintf('schachverein-%s-%s.json', $table, now()->format('Y-m-d')), $payload);
