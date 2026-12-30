@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Services\Exchange\Importer;
 use App\Services\Exchange\Tables;
 use App\Services\Exchange\TabularFile;
-use App\Support\Audit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -36,7 +35,6 @@ class ExchangeController extends Controller
             $payload = $meta + Tables::export($definition);
             $names = [$table];
         }
-        Audit::log('export.json', null, ['tables' => $names]);
 
         return TabularFile::json(sprintf('schachverein-%s-%s.json', $table, now()->format('Y-m-d')), $payload);
     }

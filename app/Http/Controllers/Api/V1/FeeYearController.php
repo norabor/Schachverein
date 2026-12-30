@@ -123,7 +123,6 @@ class FeeYearController extends Controller
         }
         $fees = $feeYear->fees()->with(['member.activeMandate'])->get()
             ->sortBy(fn ($f) => [$f->member->last_name, $f->member->first_name]);
-        Audit::log('export.fee_list', $feeYear, ['year' => $feeYear->year, 'rows' => $fees->count()]);
 
         $headers = ['Mitgliedsnummer', 'Nachname', 'Vorname', 'Kontoinhaber', 'IBAN', 'BIC', 'Mandatsreferenz',
             'Mandatsdatum', 'Zahlungsweise', 'Betrag', 'Bezahlt', 'Offen', 'Manuell', 'Begründung'];

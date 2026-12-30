@@ -139,7 +139,7 @@ class MemberApiTest extends TestCase
         $this->assertSame(['last_name' => 'Müller'], $json['rows'][0]);
 
         $this->get('/api/v1/members/export?format=xlsx')->assertOk()->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        $this->assertSame(3, AuditLog::where('action', 'export.members')->count());
+        $this->assertFalse(AuditLog::where('action', 'like', 'export.%')->exists());
     }
 
     public function test_anonymise_keeps_accounting_data(): void

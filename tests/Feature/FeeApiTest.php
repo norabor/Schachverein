@@ -81,7 +81,7 @@ class FeeApiTest extends TestCase
         $this->assertStringContainsString('DE89370400440532013000', $csv);
         $this->assertStringContainsString('M-1', $csv);
         $this->assertStringContainsString('72.00', $csv);
-        $this->assertTrue(AuditLog::where('action', 'export.fee_list')->exists());
+        $this->assertFalse(AuditLog::where('action', 'like', 'export.%')->exists());
     }
 
     public function test_direct_debit_needs_reference_and_date(): void

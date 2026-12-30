@@ -13,7 +13,7 @@ This extends REQ-012 (Export fee list) and REQ-015 (Import existing members) to 
 - Given the JSON file, it holds the table name, a format version and the export date, and one entry per row with all fields.
 - Given an export, it includes the full bank details, since every user role may see them (REQ-006).
 - Given the accounts table, passwords and two-factor secrets are never exported (confirmed by Meikel, 29 Dec 2026).
-- Given an export, the user, time and tables exported are logged.
+- Given an export, it is not logged (changed by Meikel, 30 Dec 2026).
 
 **Import**
 

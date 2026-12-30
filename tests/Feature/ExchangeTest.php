@@ -31,7 +31,7 @@ class ExchangeTest extends TestCase
         $user = $tables['users']['rows'][0];
         $this->assertArrayNotHasKey('password', $user);
         $this->assertArrayNotHasKey('two_factor_secret', $user);
-        $this->assertTrue(AuditLog::where('action', 'export.json')->exists());
+        $this->assertFalse(AuditLog::where('action', 'like', 'export.%')->exists());
     }
 
     public function test_import_preview_saves_nothing_then_confirm_imports_valid_rows(): void
