@@ -40,6 +40,20 @@ demo seeder on the live server.
 After changing files in `resources/js` or `resources/css`, rebuild the
 interface with `podman compose run --rm assets`.
 
+### On Windows: one double-click
+
+[`start-windows.bat`](start-windows.bat) does all of the above. It fetches the
+latest source from GitHub (`main`), starts the Podman machine if needed,
+builds and starts the containers, builds the interface, updates the database
+and opens http://localhost:8000. It needs Git for Windows and Podman (Podman
+Desktop sets up `podman compose`).
+
+- Inside a copy of the repository it updates that copy. On its own in any
+  folder it clones the repository into a `schachverein` subfolder.
+- The first run loads the demo data. Later runs keep your data; run
+  `start-windows.bat demo` to load the demo data again.
+- It stops instead of updating when your copy has local changes.
+
 ## Without containers
 
 PHP 8.3 with `intl`, `pdo_mysql` (or `pdo_sqlite`) and Node.js 24:
