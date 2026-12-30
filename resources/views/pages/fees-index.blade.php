@@ -8,7 +8,7 @@
             <div class="invalid-feedback" x-text="error('year')"></div>
         </div>
         <div class="col-6 col-sm-auto d-grid"><button class="btn btn-success">Anlegen</button></div>
-        <div class="col-12 form-text mt-1">Die Regeln des letzten Jahres werden übernommen und können dann geändert werden. Ältere Jahre bleiben unverändert.</div>
+        <div class="col-12 form-text mt-1">Die Regeln des letzten Jahres werden übernommen und können dann auf der Seite <a href="/fee-rules">Beitragsregeln</a> für das neue Jahr geändert werden. Ältere Jahre bleiben unverändert.</div>
     </form>
     <div class="list-group">
         <template x-for="y in years" :key="y.year">

@@ -14,7 +14,7 @@ export default () => ({
     async create() {
         try {
             const year = (await post('/fee-years', { year: Number(this.newYear) })).data;
-            window.location.href = '/fees/' + year.year;
+            window.location.href = '/fee-rules/' + year.year;
         } catch (e) {
             this.takeErrors(e);
         }

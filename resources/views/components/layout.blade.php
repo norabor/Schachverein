@@ -12,6 +12,7 @@
                     <li class="nav-item"><a class="nav-link @if($active==='members') active @endif" href="/members" @if($active==='members') aria-current="page" @endif><i class="bi bi-people me-1" aria-hidden="true"></i>Mitglieder</a></li>
                     <li class="nav-item"><a class="nav-link @if($active==='families') active @endif" href="/families"><i class="bi bi-house-heart me-1" aria-hidden="true"></i>Familien</a></li>
                     <li class="nav-item"><a class="nav-link @if($active==='fees') active @endif" href="/fees"><i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Beiträge</a></li>
+                    <li class="nav-item"><a class="nav-link @if($active==='fee-rules') active @endif" href="/fee-rules" @if($active==='fee-rules') aria-current="page" @endif><i class="bi bi-sliders me-1" aria-hidden="true"></i>Beitragsregeln</a></li>
                     <li class="nav-item"><a class="nav-link @if($active==='data') active @endif" href="/data"><i class="bi bi-arrow-down-up me-1" aria-hidden="true"></i>Export/Import</a></li>
                     <template x-if="$store.app.can('accounts.manage')">
                         <li class="nav-item"><a class="nav-link @if($active==='accounts') active @endif" href="/accounts"><i class="bi bi-person-gear me-1" aria-hidden="true"></i>Konten</a></li>

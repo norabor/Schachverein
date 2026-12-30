@@ -1,12 +1,11 @@
-import { get, post, patch, del, download } from '../api';
+import { get, post, del, download } from '../api';
 import { toCents, centsToInput, debounce } from '../format';
 
-/** One fee year: rules (REQ-008), calculation (REQ-009), override (REQ-010), billing (REQ-011), payments (REQ-021). */
+/** One fee year: rules summary (edited on /fee-rules, REQ-008), calculation (REQ-009), override (REQ-010), billing (REQ-011), payments (REQ-021). */
 export default (year) => ({
     ...window.formErrors(),
     year,
     y: null,
-    rules: null,
     fees: [],
     filter: { status: '', manual: false, q: '' },
     expanded: {},
@@ -27,11 +26,6 @@ export default (year) => ({
     },
     async load() {
         this.y = (await get('/fee-years/' + this.year)).data;
-        this.rules = {
-            child_max_age: this.y.child_max_age, youth_max_age: this.y.youth_max_age, bonn_pass_months: this.y.bonn_pass_months,
-            family_two_months: this.y.family_two_months, family_three_months: this.y.family_three_months,
-            categories: this.y.categories.map((c) => ({ key: c.key, name: c.name, yearly: centsToInput(c.yearly_cents) })),
-        };
         await this.loadFees();
     },
     async loadFees() {
@@ -55,10 +49,6 @@ export default (year) => ({
         } finally {
             this.busy = false;
         }
-    },
-    saveRules() {
-        const payload = { ...this.rules, categories: this.rules.categories.map((c) => ({ key: c.key, name: c.name, yearly_cents: toCents(c.yearly) })) };
-        return this.run(() => patch('/fee-years/' + this.year, payload), 'Regeln gespeichert. Bitte die Beiträge neu berechnen.');
     },
     calculate() {
         return this.run(() => post(`/fee-years/${this.year}/calculate`),
