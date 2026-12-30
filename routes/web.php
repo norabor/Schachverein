@@ -17,6 +17,8 @@ Route::middleware('auth')->group(function () {
     Route::view('/families', 'pages.families');
     Route::view('/fees', 'pages.fees-index');
     Route::get('/fees/{year}', fn (int $year) => view('pages.fee-year', ['year' => $year]))->whereNumber('year');
+    Route::get('/fee-rules', fn () => view('pages.fee-rules', ['year' => null]));
+    Route::get('/fee-rules/{year}', fn (int $year) => view('pages.fee-rules', ['year' => $year]))->whereNumber('year');
     Route::view('/accounts', 'pages.accounts');
     Route::view('/audit', 'pages.audit');
     Route::view('/data', 'pages.data');

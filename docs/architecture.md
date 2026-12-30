@@ -34,7 +34,12 @@ on 29 Dec 2026.
 - Each fee year has its own rules: yearly fee per category, discount months
   (Bonn-Ausweis 3, family of two 1, family of three or more 2) and age limits
   (child up to 12, youth up to 17 on 1 January). A new year copies the latest
-  earlier year; the first year starts with the club's published fees.
+  earlier year (or a year the treasurer picks); the first year starts with the
+  club's published fees.
+- The rules of each year are kept on a page of their own, `/fee-rules/{year}`
+  (menu "Beitragsregeln"), with a year switcher and the previous year's fees
+  shown beside each category. The yearly fees page `/fees/{year}` only shows a
+  summary of the rules and links there.
 - Fee = yearly fee × (charged months − discount months) / 12, rounded to whole
   cents once at the end, so twelve months meet 72.00, 50.00, 33.60 € exactly.
 - Charged months start on the first of the month after the date of entry and

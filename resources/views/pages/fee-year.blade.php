@@ -21,29 +21,24 @@
         <div class="row g-3">
             <div class="col-12 col-lg-4">
                 <section class="card sticky-lg-top-offset"><div class="card-body">
-                    <h2 class="h5">Regeln {{ (int) $year }}</h2>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <h2 class="h5 mb-0 me-auto">Regeln {{ (int) $year }}</h2>
+                        <a class="btn btn-sm btn-outline-primary" href="/fee-rules/{{ (int) $year }}"><i class="bi bi-sliders me-1" aria-hidden="true"></i><span x-text="canRules ? 'Bearbeiten' : 'Ansehen'"></span></a>
+                    </div>
                     <p class="small text-body-secondary" x-show="frozen">Das Jahr ist abgerechnet; die Regeln sind eingefroren.</p>
-                    <form @submit.prevent="saveRules()" novalidate>
-                        <fieldset :disabled="!canRules">
-                            <legend class="h6">Jahresbeiträge</legend>
-                            <template x-for="(c, i) in rules.categories" :key="c.key">
-                                <div class="row g-2 align-items-center mb-2">
-                                    <label class="col-6 col-form-label" :for="'cat-' + c.key" x-text="c.name"></label>
-                                    <div class="col-6"><div class="input-group"><input :id="'cat-' + c.key" class="form-control text-end" inputmode="decimal" x-model="c.yearly" :class="{'is-invalid': invalid('categories.' + i + '.yearly_cents')}"><span class="input-group-text">€</span></div>
-                                    <div class="small text-body-secondary text-end" x-text="'Monat: ' + fmt.money(Math.round(fmt.toCents(c.yearly) / 12))"></div></div>
-                                </div>
+                    <table class="table table-sm small mb-2">
+                        <caption class="visually-hidden">Jahresbeiträge {{ (int) $year }}</caption>
+                        <tbody>
+                            <template x-for="c in y.categories" :key="c.key">
+                                <tr><th scope="row" class="fw-normal" x-text="c.name"></th><td class="text-end" x-text="fmt.money(c.yearly_cents)"></td></tr>
                             </template>
-                            <legend class="h6 mt-3">Ermäßigungen (Monatsbeiträge weniger)</legend>
-                            <div class="row g-2 mb-2"><label class="col-8 col-form-label" for="r-bonn">Bonn-Ausweis</label><div class="col-4"><input id="r-bonn" type="number" min="0" class="form-control" x-model.number="rules.bonn_pass_months"></div></div>
-                            <div class="row g-2 mb-2"><label class="col-8 col-form-label" for="r-f2">Familie mit 2 Mitgliedern</label><div class="col-4"><input id="r-f2" type="number" min="0" class="form-control" x-model.number="rules.family_two_months"></div></div>
-                            <div class="row g-2 mb-2"><label class="col-8 col-form-label" for="r-f3">Familie ab 3 Mitgliedern</label><div class="col-4"><input id="r-f3" type="number" min="0" class="form-control" x-model.number="rules.family_three_months"></div></div>
-                            <legend class="h6 mt-3">Altersgrenzen am 1. Januar</legend>
-                            <div class="row g-2 mb-2"><label class="col-8 col-form-label" for="r-child">Kinder bis einschließlich</label><div class="col-4"><input id="r-child" type="number" min="0" class="form-control" x-model.number="rules.child_max_age"></div></div>
-                            <div class="row g-2 mb-2"><label class="col-8 col-form-label" for="r-youth">Jugendliche bis einschließlich</label><div class="col-4"><input id="r-youth" type="number" min="0" class="form-control" x-model.number="rules.youth_max_age" :class="{'is-invalid': invalid('youth_max_age')}"></div>
-                                <div class="invalid-feedback d-block" x-text="error('youth_max_age')"></div></div>
-                            <button class="btn btn-success w-100 mt-2" x-show="canRules" :disabled="busy">Regeln speichern</button>
-                        </fieldset>
-                    </form>
+                        </tbody>
+                    </table>
+                    <ul class="list-unstyled small text-body-secondary mb-0">
+                        <li>Bonn-Ausweis: <span x-text="y.bonn_pass_months"></span> Monatsbeiträge weniger</li>
+                        <li>Familie mit 2: <span x-text="y.family_two_months"></span>, ab 3: <span x-text="y.family_three_months"></span> Monatsbeiträge weniger</li>
+                        <li>Kinder bis <span x-text="y.child_max_age"></span>, Jugendliche bis <span x-text="y.youth_max_age"></span> Jahre am 1. Januar</li>
+                    </ul>
                 </div></section>
             </div>
             <div class="col-12 col-lg-8">
